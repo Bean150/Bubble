@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Bubble Arcade ULTRA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <h1>🫧 Bubble Arcade ULTRA</h1>
+  <div class="coins">🪙 Coins: <span id="coins">0</span></div>
+</div>
+
+<div class="menu">
+  <input id="search" placeholder="Search games (snake, pong, shooter)" />
+</div>
+
+<div class="grid" id="grid"></div>
+
+<canvas id="game"></canvas>
+<div id="hud"></div>
+
+<script src="games.js"></script>
+</body>
+</html>
