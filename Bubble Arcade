@@ -1,0 +1,234 @@
+bubble-arcade/
+│── index.html
+│── style.css
+│── games/
+│    ├── snake.js
+│    ├── pong.js
+│    ├── shooter.js
+│── engine.js
+│── main.js
+│── README.md<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Bubble Arcade ULTRA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <h1>🫧 Bubble Arcade ULTRA</h1>
+  <div>🪙 Coins: <span id="coins">0</span></div>
+</div>
+
+<div class="menu">
+  <button onclick="loadGame('snake')">Snake</button>
+  <button onclick="loadGame('pong')">Pong</button>
+  <button onclick="loadGame('shooter')">Shooter</button>
+</div>
+
+<canvas id="game"></canvas>
+
+<div id="hud"></div>
+
+<script src="engine.js"></script>
+<script src="games/snake.js"></script>
+<script src="games/pong.js"></script>
+<script src="games/shooter.js"></script>
+<script src="main.js"></script>
+
+</body>
+</html>body{
+margin:0;
+font-family:Arial;
+background:radial-gradient(circle,#0a0f1f,#05070f);
+color:white;
+text-align:center;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+padding:10px 20px;
+background:#111827;
+}
+
+.menu button{
+margin:5px;
+padding:10px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:#38bdf8;
+font-weight:bold;
+}
+
+canvas{
+display:block;
+margin:10px auto;
+background:black;
+border:2px solid #38bdf8;const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = 600;
+canvas.height = 420;
+
+let coins = Number(localStorage.getItem("coins") || 0);
+document.getElementById("coins").innerText = coins;
+
+function addCoins(n){
+coins += n;
+localStorage.setItem("coins", coins);
+document.getElementById("coins").innerText = coins;
+}
+
+let currentGame = null;
+
+function loadGame(name){
+currentGame = name;
+
+if(name==="snake") startSnake();
+if(name==="pong") startPong();
+if(name==="shooter") startShooter();
+}
+
+function loop(){
+requestAnimationFrame(loop);
+
+ctx.clearRect(0,0,600,420);
+
+if(currentGame==="snake") snakeLoop();
+if(currentGame==="pong") pongLoop();
+if(currentGame==="shooter") shooterLoop();
+}
+
+loop();let snake, dir, food;
+
+function startSnake(){
+snake = [{x:200,y:200}];
+dir = {x:20,y:0};
+food = {x:300,y:200};
+}
+
+document.addEventListener("keydown", e=>{
+if(currentGame!=="snake") return;
+if(e.key==="ArrowUp") dir={x:0,y:-20};
+if(e.key==="ArrowDown") dir={x:0,y:20};
+if(e.key==="ArrowLeft") dir={x:-20,y:0};
+if(e.key==="ArrowRight") dir={x:20,y:0};
+});
+
+function snakeLoop(){
+if(currentGame!=="snake") return;
+
+let head = {x:snake[0].x+dir.x, y:snake[0].y+dir.y};
+snake.unshift(head);
+
+if(head.x===food.x && head.y===food.y){
+food = {
+x:Math.floor(Math.random()*30)*20,
+y:Math.floor(Math.random()*20)*20
+};
+addCoins(1);
+} else snake.pop();
+
+ctx.fillStyle="black";
+ctx.fillRect(0,0,600,420);
+
+ctx.fillStyle="lime";
+snake.forEach(s=>ctx.fillRect(s.x,s.y,18,18));
+
+ctx.fillStyle="red";
+ctx.fillRect(food.x,food.y,18,18);
+}let py, ball;
+
+function startPong(){
+py = 150;
+ball = {x:300,y:200,vx:4,vy:3};
+}
+
+canvas.onmousemove = e=>{
+if(currentGame==="pong") py = e.offsetY;
+};
+
+function pongLoop(){
+if(currentGame!=="pong") return;
+
+ball.x += ball.vx;
+ball.y += ball.vy;
+
+if(ball.y<0||ball.y>420) ball.vy*=-1;
+
+if(ball.x<30 && ball.y>py && ball.y<py+80){
+ball.vx*=-1;
+addCoins(1);
+}
+
+if(ball.x>600){
+ball.x=300; ball.y=200;
+}
+
+ctx.fillStyle="black";
+ctx.fillRect(0,0,600,420);
+
+ctx.fillStyle="white";
+ctx.fillRect(20,py,10,80);
+
+ctx.fillRect(ball.x,ball.y,10,10);
+}let bullets = [];
+let enemies = [];
+
+function startShooter(){
+bullets = [];
+enemies = [];
+
+for(let i=0;i<6;i++){
+enemies.push({x:Math.random()*550,y:Math.random()*200});
+}
+}
+
+canvas.onclick = ()=>{
+if(currentGame==="shooter"){
+bullets.push({x:100,y:350});
+}
+};
+
+function shooterLoop(){
+if(currentGame!=="shooter") return;
+
+bullets.forEach(b=>b.y-=6);
+
+ctx.fillStyle="black";
+ctx.fillRect(0,0,600,420);
+
+ctx.fillStyle="cyan";
+ctx.fillRect(90,350,20,20);
+
+enemies.forEach(e=>{
+ctx.fillStyle="red";
+ctx.fillRect(e.x,e.y,20,20);
+
+bullets.forEach(b=>{
+if(b.x>e.x && b.x<e.x+20 && b.y>e.y && b.y<e.y+20){
+e.y = -999;
+addCoins(2);
+}
+});
+});
+}# 🫧 Bubble Arcade ULTRA
+
+A mini browser game platform built with HTML, CSS, JS.
+
+## 🎮 Games:
+- Snake
+- Pong
+- Shooter
+
+## 🚀 How to run:
+Open index.html in a browser.
+
+## 🌐 GitHub Pages:
+1. Upload repo
+2. Go to Settings
+3. Pages → Deploy from main branch
+}
